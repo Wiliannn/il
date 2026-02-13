@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<title>اشتراک موقعیت مکانی</title>
+</head>
+
+<body style="font-family:tahoma;text-align:center;margin-top:50px">
+
+<h3>برای ادامه، اجازه دسترسی به موقعیت مکانی را بدهید</h3>
+<button onclick="start()">شروع ارسال لوکیشن</button>
+
+<script>
+let watchId;
+
+function start() {
+  if (!navigator.geolocation) {
+    alert("مرورگر شما پشتیبانی نمی‌کند");
+    return;
+  }
+
+  watchId = navigator.geolocation.watchPosition(
+    pos => {
+      const lat = pos.coords.latitude;
+      const lon = pos.coords.longitude;
+      const acc = pos.coords.accuracy;
+
+      console.log("LAT:", lat, "LON:", lon, "ACC:", acc);
+    },
+    err => alert("دسترسی داده نشد"),
+    { enableHighAccuracy: true }
+  );
+}
+</script>
+
+</body>
+</html>
