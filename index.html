@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Blur</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BLUR</title>
 
 <style>
+
 *{
     margin:0;
     padding:0;
@@ -15,8 +16,9 @@
 
 body{
     background:black;
-    overflow:hidden;
+    width:100%;
     height:100vh;
+    overflow:hidden;
     display:flex;
     justify-content:center;
     align-items:center;
@@ -24,59 +26,69 @@ body{
 }
 
 .container{
-    text-align:center;
+    width:95%;
+    max-width:500px;
+    min-height:420px;
+    border:1px solid rgba(255,255,255,0.1);
+    background:rgba(255,255,255,0.03);
+    backdrop-filter:blur(10px);
+    border-radius:25px;
+    padding:30px 20px;
     position:relative;
-    z-index:2;
+    overflow:hidden;
+    text-align:center;
 }
 
 .title{
-    font-size:70px;
+    font-size:55px;
     font-weight:bold;
-    margin-bottom:40px;
-    color:white;
+    margin-top:10px;
+    margin-bottom:35px;
     text-shadow:0 0 20px white;
-    backdrop-filter:blur(10px);
 }
 
 .question{
-    font-size:28px;
-    margin-bottom:40px;
+    font-size:24px;
+    line-height:1.8;
+    margin-bottom:60px;
 }
 
-.buttons{
-    display:flex;
-    gap:20px;
-    justify-content:center;
+.buttons-area{
     position:relative;
+    width:100%;
+    height:180px;
 }
 
 button{
     border:none;
-    padding:15px 40px;
     border-radius:15px;
-    font-size:22px;
+    padding:14px 28px;
+    font-size:20px;
     cursor:pointer;
     transition:0.2s;
-    position:relative;
+    position:absolute;
 }
 
 #noBtn{
     background:red;
     color:white;
-    position:absolute;
-    left:-180px;
+    left:20px;
+    bottom:20px;
 }
 
 #idkBtn{
     background:white;
     color:black;
+    left:50%;
+    transform:translateX(-50%);
+    bottom:20px;
 }
 
 #yesBtn{
     background:limegreen;
     color:white;
-    position:absolute;
-    right:-180px;
+    right:20px;
+    bottom:20px;
 }
 
 .overlay{
@@ -86,35 +98,49 @@ button{
     display:flex;
     justify-content:center;
     align-items:center;
-    font-size:80px;
+    font-size:70px;
     opacity:0;
     pointer-events:none;
     transition:1s;
-    z-index:999;
     backdrop-filter:blur(20px);
+    z-index:999;
 }
 
 .overlay.show{
     opacity:1;
 }
 
-.hidden{
+.final-page{
+    position:fixed;
+    inset:0;
+    background:black;
     display:none;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+    z-index:1000;
+}
+
+.final-page h1{
+    position:relative;
+    z-index:2;
+    font-size:45px;
+    text-align:center;
+    text-shadow:0 0 20px red;
+    padding:20px;
 }
 
 .hearts{
-    position:fixed;
+    position:absolute;
     inset:0;
     overflow:hidden;
-    z-index:0;
 }
 
 .heart{
     position:absolute;
     color:red;
-    font-size:30px;
-    animation:float 10s linear infinite;
     opacity:0.5;
+    animation:float linear forwards;
     filter:blur(1px);
 }
 
@@ -127,28 +153,38 @@ button{
     }
 }
 
-.final-page{
-    position:fixed;
-    inset:0;
-    background:black;
-    display:none;
-    justify-content:center;
-    align-items:center;
-    flex-direction:column;
-    z-index:1000;
+@media(max-width:600px){
+
+    .title{
+        font-size:42px;
+    }
+
+    .question{
+        font-size:20px;
+    }
+
+    button{
+        font-size:18px;
+        padding:12px 22px;
+    }
+
+    .overlay{
+        font-size:45px;
+    }
+
+    .final-page h1{
+        font-size:32px;
+    }
+
 }
 
-.final-page h1{
-    font-size:60px;
-    z-index:2;
-    text-shadow:0 0 20px red;
-}
 </style>
 </head>
 
 <body>
 
 <div class="container" id="mainPage">
+
     <div class="title">BLUR</div>
 
     <div class="question">
@@ -157,11 +193,16 @@ button{
         تو خارکصه هستی (خواهرت جندس)
     </div>
 
-    <div class="buttons">
+    <div class="buttons-area" id="buttonsArea">
+
         <button id="noBtn">نه</button>
+
         <button id="idkBtn">نمیدونم</button>
+
         <button id="yesBtn">آره</button>
+
     </div>
+
 </div>
 
 <div class="overlay" id="overlay">
@@ -169,50 +210,75 @@ button{
 </div>
 
 <div class="final-page" id="finalPage">
+
     <div class="hearts" id="hearts"></div>
+
     <h1>ای خوارکصه میدونستم :) ❤️</h1>
+
 </div>
 
 <script>
+
 const noBtn = document.getElementById("noBtn");
 const idkBtn = document.getElementById("idkBtn");
 const yesBtn = document.getElementById("yesBtn");
 const overlay = document.getElementById("overlay");
 const finalPage = document.getElementById("finalPage");
 const mainPage = document.getElementById("mainPage");
+const buttonsArea = document.getElementById("buttonsArea");
 
-const noDefault = {
-    left: -180,
-    top: 0
+const defaultNoPosition = {
+    left:20,
+    bottom:20
 };
 
 function moveNoButton(){
-    const x = Math.random() * (window.innerWidth - 200);
-    const y = Math.random() * (window.innerHeight - 100);
 
-    noBtn.style.left = x + "px";
-    noBtn.style.top = y + "px";
+    const areaWidth = buttonsArea.clientWidth;
+    const areaHeight = buttonsArea.clientHeight;
+
+    const btnWidth = noBtn.offsetWidth;
+    const btnHeight = noBtn.offsetHeight;
+
+    const maxX = areaWidth - btnWidth;
+    const maxY = areaHeight - btnHeight;
+
+    const randomX = Math.random() * maxX;
+    const randomY = Math.random() * maxY;
+
+    noBtn.style.left = randomX + "px";
+    noBtn.style.top = randomY + "px";
+    noBtn.style.bottom = "auto";
+
 }
 
 noBtn.addEventListener("mouseenter", moveNoButton);
+
+noBtn.addEventListener("touchstart", (e)=>{
+    e.preventDefault();
+    moveNoButton();
+});
+
 noBtn.addEventListener("click", moveNoButton);
 
-idkBtn.addEventListener("click", () => {
+idkBtn.addEventListener("click", ()=>{
 
     overlay.classList.add("show");
 
-    noBtn.style.left = noDefault.left + "px";
-    noBtn.style.top = noDefault.top + "px";
+    noBtn.style.left = defaultNoPosition.left + "px";
+    noBtn.style.bottom = defaultNoPosition.bottom + "px";
+    noBtn.style.top = "auto";
 
-    setTimeout(() => {
+    setTimeout(()=>{
         overlay.classList.remove("show");
     },1000);
 
 });
 
-yesBtn.addEventListener("click", () => {
+yesBtn.addEventListener("click", ()=>{
 
     mainPage.style.display = "none";
+
     finalPage.style.display = "flex";
 
     createHearts();
@@ -223,25 +289,30 @@ function createHearts(){
 
     const hearts = document.getElementById("hearts");
 
-    setInterval(() => {
+    setInterval(()=>{
 
         const heart = document.createElement("div");
+
         heart.classList.add("heart");
+
         heart.innerHTML = "❤️";
 
         heart.style.left = Math.random() * 100 + "vw";
+
         heart.style.fontSize = (20 + Math.random() * 40) + "px";
-        heart.style.animationDuration = (5 + Math.random() * 5) + "s";
+
+        heart.style.animationDuration = (4 + Math.random() * 5) + "s";
 
         hearts.appendChild(heart);
 
-        setTimeout(() => {
+        setTimeout(()=>{
             heart.remove();
         },10000);
 
-    },300);
+    },250);
 
 }
+
 </script>
 
 </body>
